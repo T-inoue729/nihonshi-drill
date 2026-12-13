@@ -90,3 +90,19 @@ textarea{width:100%;font:12px monospace;padding:8px;border:1.5px solid var(--lin
 .tl .y{font-weight:800;color:var(--acc);margin-right:8px}.tl .gap{color:var(--muted);font-size:11px;padding:0 0 0 14px;list-style:none}.tl .gap:before{display:none}
 .cmp{display:grid;gap:8px;margin:8px 0}.cmp>div{border-radius:8px;padding:8px 10px;font-size:14px}.cmp small{display:block;font-size:11px;font-weight:700;opacity:.8}
 .cmp>div{background:var(--card)}.cmp .you{border:2px solid var(--red)}.cmp .ans{border:2px solid var(--green)}.cmp span{display:block;margin-top:4px;font-size:13px;line-height:1.6}
+
+/* 弱点を見る／総合ドリル */
+.eratag{display:inline-block;margin-bottom:8px;background:var(--acc-soft);color:var(--acc);border-radius:999px;padding:1px 10px;font-size:12px;font-weight:700}
+.dsum{margin:12px 0;background:var(--soft);border-radius:10px;padding:12px 14px;font-size:14px;line-height:1.8}
+.dl{display:grid;gap:8px;margin-top:8px}
+.dr{display:grid;gap:4px;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer;font:inherit;color:inherit}
+.dr:hover,.dr:focus-visible{border-color:var(--acc);outline:none}.dr .dn{font-weight:800;font-size:14px}.dr .dv{font-size:12px;color:var(--muted)}
+.wk{display:flex;gap:10px;align-items:baseline;background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13px;line-height:1.6}
+.wk .wc{flex:none;font-weight:900;color:#c0392b;min-width:2.6em}
+.hm{margin-top:8px}.hm table{border-collapse:separate;border-spacing:2px;width:100%;table-layout:fixed}.hm th{font-size:10px;font-weight:700;color:var(--muted);text-align:center;padding:0;overflow:hidden}.hm tbody th{text-align:left;width:5.8em;font-size:10px;white-space:nowrap;text-overflow:clip}.hm thead th:first-child{width:5.8em}
+.hm td{padding:0}.c{display:block;width:100%;min-width:0;padding:0;height:26px;border:0;border-radius:4px;font-size:9px;font-weight:800;cursor:pointer;color:#1f1a17}
+span.c{display:inline-block;width:14px;min-width:14px;height:14px;margin:0 3px 0 10px;vertical-align:-2px;cursor:default}
+.l0{background:#e6e1da}.l1{background:#f2a7a0}.l2{background:#f7cf9b}.l3{background:#e3e79b}.l4{background:#9fd7a8}
+@media (prefers-color-scheme:dark){.l0{background:#3a3631}.l1{background:#8a3b36}.l2{background:#8a6a35}.l3{background:#6c7435}.l4{background:#2f6b3f}.c{color:#f3eee8}}
+.lg2{font-size:11px;color:var(--muted);margin-top:6px;line-height:2}
+.wlk{margin-top:10px}.wlk a.btn{display:inline-block;text-decoration:none;font-size:13px}
