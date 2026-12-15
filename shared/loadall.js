@@ -5,15 +5,21 @@ const ERAS=[['kodai','原始・古代','旧石器時代〜11世紀後半'],['chu
 const EK=e=>'nihonshi-'+e+'-v1';
 const txt=async u=>{const r=await fetch(u);if(!r.ok)throw new Error(u);return r.text()};
 const gen=await txt(root+'shared/gen-nihonshi.js');
-const Q=[],EVS=[];let T0=null;
+const Q=[],EVS=[],AREAS={};let T0=null;
 for(const [e,name] of ERAS){
  const d=await txt(root+e+'/data.js');
- const r=new Function(d+'\n'+gen+'\nreturn {Q,T,EV}')();
+ const r=new Function(d+'\n'+gen+'\nreturn {Q,T,EV,AREA}')();
+ AREAS[e]=r.AREA;
  T0=T0||r.T;
  r.Q.forEach(q=>Q.push({...q,id:e+':'+q.id,f:e,ek:name}));
  r.EV.forEach(v=>EVS.push({era:e,name,y:v[1],t:v[2],lb:v[3]||(v[1]<0?'前'+(-v[1])+'年':v[1]+'年')}));
 }
-const T={...T0,
+const ctsrc=await txt(root+'shared/ct.js');
+const CTL=new Function(ctsrc+'\nreturn {CT_T,ctCompile}')();
+for(const [e,name] of ERAS){let d='';try{d=await txt(root+'ctdata/'+e+'.js')}catch(_){continue}
+ const items=new Function(d+'\nreturn CT')();
+ CTL.ctCompile(items,{areas:AREAS[e]||{}}).forEach(q=>Q.push({...q,id:e+':'+q.id,f:e,ek:name}))}
+const T={...T0,...CTL.CT_T,
  era:{name:'時代あて',desc:'この出来事は、どの時代？',ic:'時'},
  tema:{name:'テーマ史の並べ替え',desc:'時代をまたいで、古い順に並べる',ic:'通'},
  rel:{name:'新旧くらべ',desc:'いちばん古い・いちばん新しいのは？',ic:'新'}};
@@ -60,6 +66,6 @@ const loadP=()=>{const P={};[...ERAS.map(x=>x[0]),'mix'].forEach(e=>{let o={};tr
  for(const k of Object.keys(o))P[e+':'+k]=o[k]});return P};
 const saveP=P=>{const by={};for(const k of Object.keys(P)){const [e,i]=split(k);(by[e]=by[e]||{})[i]=P[k]}
  [...ERAS.map(x=>x[0]),'mix'].forEach(e=>{try{localStorage.setItem(e==='mix'?'nihonshi-mix-v1':EK(e),JSON.stringify(by[e]||{}))}catch(_){}
-  if(e!=='mix'){const qs=Q.filter(q=>q.f===e);try{localStorage.setItem('nihonshi-hub-'+e,JSON.stringify({m:qs.filter(q=>(P[q.id]?.s||0)>=2).length,n:qs.length}))}catch(_){}}})};
+  if(e!=='mix'){const qs=Q.filter(q=>q.f===e&&!q.ct);try{localStorage.setItem('nihonshi-hub-'+e,JSON.stringify({m:qs.filter(q=>(P[q.id]?.s||0)>=2).length,n:qs.length}))}catch(_){}}})};
 return {Q,T,ERAS,loadP,saveP};
 }

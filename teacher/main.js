@@ -8,7 +8,7 @@ const {Q,T,ERAS}=A;
 const EN=Object.fromEntries([...ERAS.map(x=>[x[0],x[1]]),['mix','通史']]);
 const KEY='nihonshi-teacher-v1',PER=12;
 const SRC={term:'TERMS',who:'TERMS',order:'EV',yoko:'SLOTS',world:'WSLOTS',cause:'CA / CAX',diff:'DIFF',shiryo:'SRC',jiki:'EV / PER',bunka:'BUNKA',era:'EV（各時代のdata.js）',tema:'mix/themes.js',rel:'mix/themes.js'};
-const where=q=>{const f=q.f==='mix'?'':q.f+'/data.js の ';if(q.t==='fig')return f+(q.id.split(':').pop().startsWith('f')?'FLOW':'SLOTS');return (q.t==='tema'||q.t==='rel')?'mix/themes.js':f+(SRC[q.t]||'')};
+const where=q=>{if(q.ct)return 'ctdata/'+q.f+'.js の '+(q.id.split(':').pop());const f=q.f==='mix'?'':q.f+'/data.js の ';if(q.t==='fig')return f+(q.id.split(':').pop().startsWith('f')?'FLOW':'SLOTS');return (q.t==='tema'||q.t==='rel')?'mix/themes.js':f+(SRC[q.t]||'')};
 let S=LS(KEY,{}),flt={era:'all',t:'all',st:'all',q:''},pg=0;
 const save=()=>setLS(KEY,S);
 const st=h=>String(h).replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();

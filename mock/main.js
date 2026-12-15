@@ -10,7 +10,7 @@ const QB=Object.fromEntries(Q.map(q=>[q.id,q]));
 const SH={era:'時代あて',tema:'テーマ史',rel:'新旧くらべ',term:'用語',who:'説明→用語',order:'縦の流れ',yoko:'横のつながり',world:'世界とつなぐ',cause:'原因と結果',diff:'見分け',shiryo:'史料',jiki:'時期あて',bunka:'文化',fig:'図で整理'};
 const RUN='nihonshi-mock-run',HIST='nihonshi-mock-hist',SET='nihonshi-mock-set';
 /* 共通テストらしく、史料・時期・並べ替え・文化・図を多めに */
-const WT={shiryo:3,jiki:3,order:3,tema:3,era:2,yoko:2,world:2,cause:2,bunka:2,fig:2,diff:1,rel:1,term:1,who:0};
+const WT={shiryo:3,jiki:3,order:3,tema:3,era:2,yoko:2,world:2,cause:2,bunka:2,fig:2,ctsrc:4,ctab:3,ctfig:4,cttalk:3,diff:1,rel:1,term:1,who:0};
 let st=LS(SET,{range:'all',n:30}),R=LS(RUN,null),tmr=null;
 const fmt=s=>{s=Math.max(0,Math.round(s));return String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
 const strip=h=>String(h).replace(/<[^>]+>/g,'').replace(/\s+/g,' ');
