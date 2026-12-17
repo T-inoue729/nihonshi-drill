@@ -118,3 +118,8 @@ span.c{display:inline-block;width:14px;min-width:14px;height:14px;margin:0 3px 0
 .ctleg{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;margin-top:4px}.ctleg i,.ctsb i{display:inline-block}.ctleg i{width:11px;height:11px;border-radius:2px;margin-right:4px;vertical-align:-1px}
 .ctscroll{overflow-x:auto}.ctt{border-collapse:collapse;width:100%;font-size:12.5px}.ctt th,.ctt td{border:1px solid var(--line);padding:4px 6px;text-align:center;line-height:1.5}.ctt thead th{background:var(--soft)}.ctt tbody th{text-align:left;background:var(--soft);font-weight:700}
 .ctsr{display:flex;align-items:center;gap:6px;margin:4px 0}.ctsl{flex:none;width:5.5em;font-size:12px}.ctsb{flex:1;display:flex;height:24px;border-radius:4px;overflow:hidden}.ctsb i{height:24px;line-height:24px;font-size:11px;font-style:normal;color:#fff;text-align:center;overflow:hidden}
+
+/* まちがえた理由タグ */
+.wtag{margin:10px 0 4px;padding:8px 10px;border:1px dashed var(--line);border-radius:10px}.wtag small{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+.wtag div{display:flex;flex-wrap:wrap;gap:6px}.wtag button{font:inherit;font-size:13px;padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}.wtag button.on{background:var(--acc);color:#fff;border-color:var(--acc)}.wtag button:disabled:not(.on){opacity:.45}
+.wtg{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}.wtg span{flex:1;min-width:70px;text-align:center;font-size:12px;padding:6px 4px;border:1px solid var(--line);border-radius:10px;background:var(--card)}.wtg b{display:block;font-size:20px}

@@ -29,7 +29,9 @@ function Drill(cfg){
  const mastered=id=>(P[id]?.s||0)>=2;
  const pct=(m,n)=>n?m/n*100:0;
  const stat=ids=>({n:ids.length,m:ids.filter(mastered).length});
- const weakQ=()=>Q.filter(q=>inF(q)&&(P[q.id]?.w||0)>0&&!mastered(q.id)).sort((a,b)=>(P[b.id].w-P[a.id].w)||((P[a.id].s||0)-(P[b.id].s||0)));
+ const TAGS=[['u','うろ覚え'],['y','年号・数字'],['k','用語の混同'],['r','読みちがい']];
+ const wsc=id=>{const p=P[id]||{},t=p.tg||{};return (p.w||0)+(t.u||0)*.5+(t.y||0)*.25+(t.k||0)*.25-(t.r||0)*.5};
+ const weakQ=()=>Q.filter(q=>inF(q)&&(P[q.id]?.w||0)>0&&!mastered(q.id)).sort((a,b)=>(wsc(b.id)-wsc(a.id))||((P[a.id].s||0)-(P[b.id].s||0)));
  const ofType=t=>t==='weak'?weakQ():Q.filter(q=>inF(q)&&(t==='all'?true:t==='wrong'?(P[q.id]?.last==='ng'):q.t===t));
  const esc=s=>String(s).replace(/"/g,'&quot;');
  /* ハブ画面の進捗表示用に、習得数を保存 */
@@ -81,6 +83,7 @@ function Drill(cfg){
   ${rowAgg.length>1?`<h2>${rows.length>2?'時代':'区分'}×種類マップ</h2><div class="sub">色＝これまでの正答率。マスをタップすると、そこだけ出題します。</div>
   <div class="hm"><table><thead><tr><th></th>${typeAgg.map(([t])=>`<th title="${T[t].name}">${T[t].ic}</th>`).join('')}</tr></thead><tbody>${rowAgg.map(([r])=>`<tr><th>${r[1]}</th>${typeAgg.map(([t])=>{const g=agg(Q.filter(q=>q.f===r[0]&&q.t===t));return g.n?`<td><button class="c l${lv(g)}" data-c="${r[0]}|${t}" aria-label="${r[1]} ${T[t].name} 正答率 ${accT(g)}">${g.a?Math.round(g.acc*100):''}</button></td>`:'<td></td>'}).join('')}</tr>`).join('')}</tbody></table>
   <div class="lg2"><span class="c l0"></span>未挑戦<span class="c l1"></span>〜49%<span class="c l2"></span>50〜69%<span class="c l3"></span>70〜84%<span class="c l4"></span>85%〜</div></div>`:''}
+  ${(()=>{const c={};Q.forEach(q=>{const t=P[q.id]?.tg;if(t)for(const k in t)c[k]=(c[k]||0)+t[k]});const tot=Object.values(c).reduce((a,b)=>a+b,0);return tot?`<h2>まちがえた理由</h2><div class="wtg">${TAGS.map(t=>`<span><b>${c[t[0]]||0}</b>${t[1]}</span>`).join('')}</div><p class="sub">${(c.u||0)>=Math.max(c.y||0,c.k||0,c.r||0)?'「うろ覚え」が多めです。苦手モードで繰り返すと定着します。':(c.k||0)>=Math.max(c.y||0,c.r||0)?'「用語の混同」が多めです。見分け・分類の問題を重点的に。':(c.y||0)>=(c.r||0)?'「年号・数字」が多めです。年表や並べ替えの問題を重点的に。':'「読みちがい」が多めです。選択肢を最後まで読んでから選びましょう。'}</p>`:''})()}
   <h2>苦手な問題（まちがえた回数が多い順）</h2>
   ${top.length?`<div class="dl">${top.map(q=>`<div class="wk"><span class="wc">${P[q.id].w}回</span>${txt(q.p).slice(0,46)}${txt(q.p).length>46?'…':''}</div>`).join('')}</div>`:'<p class="sub">いまは、苦手な問題はありません。</p>'}
   <div class="row2">${top.length?'<button class="big" id="dwk">苦手な問題に挑戦</button>':''}<button class="big ghost" id="dhm">ホーム</button></div>`;
@@ -112,7 +115,7 @@ function Drill(cfg){
   <div id="steps"></div>
   <button class="big think" id="think">まず自分で答えを考えよう<small>考えたらタップして、選択肢を見る</small></button>
   <div class="opts" id="opts" hidden>${run.cur.opts.map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join('')}</div>
-  <div id="fb"></div>`;
+  <div id="fb" aria-live="polite"></div>`;
   $('think').onclick=()=>{$('think').hidden=true;$('opts').hidden=false;$('opts').scrollIntoView({block:'nearest',behavior:'smooth'})};
   if(cfg.steps&&cfg.stepsFor&&cfg.stepsFor(q))cfg.steps(q);
   $('bk1').onclick=()=>{if(confirm('ここまでの結果は保存されます。ホームに戻りますか？'))home()};
@@ -125,12 +128,20 @@ function Drill(cfg){
   document.querySelectorAll('.opt').forEach((b,j)=>{b.disabled=true;if(c.opts[j]===q.a)b.classList.add('ok');else if(j===i)b.classList.add('ng')});
   const ch=c.opts[i],ex=q.x&&q.x[ch];
   const cmp=ok?'':`<div class="cmp"><div class="you"><small>あなたの答え</small><b>${ch}</b>${ex?`<span>${ex}</span>`:''}</div><div class="ans"><small>正解</small><b>${q.a}</b></div></div>`;
-  $('fb').innerHTML=`<div class="fb ${ok?'ok':'ng'}"><b>${ok?'○ 正解！':'× 残念'}</b>${cmp}<div>${q.why}</div>${q.fig?`<div class="figbox">${q.fig}</div>`:''}<div class="wlk"><button class="btn rp" id="rp">この問題の誤りを報告</button></div>${q.t==='world'&&cfg.link?`<div class="wlk"><a class="btn" href="${cfg.link.byQ&&q.f&&q.f!=='mix'?cfg.link.href+'#'+q.f:cfg.link.href}">日本史と世界史の対応表で、この時期をくらべる ▶</a></div>`:''}</div>
+  $('fb').innerHTML=`<div class="fb ${ok?'ok':'ng'}"><b>${ok?'○ 正解！':'× 残念'}</b>${cmp}<div>${q.why}</div>${q.fig?`<div class="figbox">${q.fig}</div>`:''}${ok?'':`<div class="wtag" id="wtag"><small>どうしてまちがえた？（1タップで記録）</small><div>${TAGS.map(t=>`<button data-tg="${t[0]}">${t[1]}</button>`).join('')}</div></div>`}<div class="wlk"><button class="btn rp" id="rp">この問題の誤りを報告</button></div>${q.t==='world'&&cfg.link?`<div class="wlk"><a class="btn" href="${cfg.link.byQ&&q.f&&q.f!=='mix'?cfg.link.href+'#'+q.f:cfg.link.href}">日本史と世界史の対応表で、この時期をくらべる ▶</a></div>`:''}</div>
   <button class="big" id="nx">${run.i+1<run.qs.length?'次の問題へ':'結果を見る'}</button>`;
   $('rp').onclick=async()=>{const r=await reportQ(q.id.includes(':')?q.id:cfg.app+':'+q.id,q);if(r)$('rp').textContent=r==='copied'?'コピーしました。先生に送ってください':'報告を送る画面を開きました';};
+  document.querySelectorAll('#wtag button').forEach(b=>b.onclick=()=>{const p=P[q.id];p.tg=p.tg||{};p.tg[b.dataset.tg]=(p.tg[b.dataset.tg]||0)+1;p.lt=b.dataset.tg;saveP();document.querySelectorAll('#wtag button').forEach(x=>{x.disabled=true;x.classList.toggle('on',x===b)});$('wtag').querySelector('small').textContent='記録しました。苦手な問題の優先度に反映されます'});
   $('nx').onclick=()=>{run.i++;run.i<run.qs.length?show():result()};
   $('nx').scrollIntoView({block:'nearest',behavior:'smooth'});
  }
+ /* キーボード：1〜4＝選択肢、Enter／スペース＝考えた→次へ */
+ document.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||!run||!run.cur)return;const t=e.target;if(t&&/INPUT|TEXTAREA|SELECT|BUTTON/.test(t.tagName))return;
+  const th=$('think'),nx=$('nx');
+  if(/^[1-4]$/.test(e.key)){const b=document.querySelectorAll('.opt')[+e.key-1];if(!b||run.cur.done)return;if(th&&!th.hidden)th.click();if(!b.disabled)b.click();e.preventDefault()}
+  else if(e.key==='Enter'||e.key===' '){if(nx){nx.click();e.preventDefault()}else if(th&&!th.hidden){th.click();e.preventDefault()}}
+ });
  function result(){
   const n=run.qs.length,s=run.sc,w=ofType('wrong').length;
   $('app').innerHTML=`<h1 class="rt">結果　${s} / ${n}</h1>

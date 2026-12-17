@@ -62,15 +62,16 @@ CA.forEach((c,i)=>Q.push({id:'c'+i,t:'cause',f:c[0],p:c[1],a:c[2],d:c[3],x:(type
 /* 見分け（2つ〜3つの組） */
 DIFF.forEach((g,gi)=>{const f=g[0],items=g[1],all=items.map(it=>`<b>${it[0]}</b>：${it[1].join('／')}`).join('<br>');
  items.forEach((it,ii)=>it[1].forEach((st,si)=>{
-  const others=items.filter((_,j)=>j!==ii);
-  Q.push({id:'d'+gi+'-'+ii+'-'+si,t:'diff',f,p:`「${st}」にあてはまるのは？`,a:it[0],d:others.map(o=>o[0]),
-   x:Object.fromEntries(others.map(o=>[o[0],`<b>${o[0]}</b>の特徴：${o[1].join('／')}`])),why:all});
+  const others=items.filter((_,j)=>j!==ii),own=new Set(items.map(o=>o[0])),pad=[];
+  if(others.length<3)shuf(DIFF.filter((_,j)=>j!==gi).flatMap(h=>h[1])).forEach(o=>{if(others.length+pad.length<3&&!own.has(o[0])&&!pad.some(q=>q[0]===o[0])&&!o[1].some(v=>st.includes(v)||v.includes(st)))pad.push(o)});
+  Q.push({id:'d'+gi+'-'+ii+'-'+si,t:'diff',f,p:`「${st}」にあてはまるのは？`,a:it[0],d:[...others,...pad].map(o=>o[0]),
+   x:{...Object.fromEntries(others.map(o=>[o[0],`<b>${o[0]}</b>の特徴：${o[1].join('／')}`])),...Object.fromEntries(pad.map(o=>[o[0],`<b>${o[0]}</b>は、この問いとは別のまとまりの用語です。`]))},why:all});
  }))});
 /* 史料を読む：①空欄補充 ②史料の名前をあてる */
 const SRCT=[...new Set(SRC.map(s=>s[1]))],SRCW={};SRC.forEach(s=>{SRCW[s[1]]=SRCW[s[1]]||s[6]});
-SRC.forEach((s,i)=>{const [f,title,kind,text,blank,wr,why]=s,lab=kind==='原文'?'史料（原文の一部）':'史料（内容を要約）';
+SRC.forEach((s,i)=>{const [f,title,kind,text0,blank,wr,why]=s,text=text0.replace(/（　+）/g,'（　　）'),lab=kind==='原文'?'史料（原文の一部）':'史料（内容を要約）';
  const bold=text.replace('（　　）',`<b>${blank}</b>`).replace('（　　　）',`<b>${blank}</b>`),plain=text.replace('（　　）',blank).replace('（　　　）',blank);
- Q.push({id:'s'+i+'a',t:'shiryo',f,p:`<div class="sub">${lab}｜${title}　空欄にあてはまる語句は？</div><div class="ex">${text}</div>`,a:blank,d:wr,x:{},why:`<b>${title}</b>：${bold}<br>${why}`});
+ Q.push({id:'s'+i+'a',t:'shiryo',f,p:`<div class="sub">${lab}${title.includes(blank)?'':'｜'+title}　空欄にあてはまる語句は？</div><div class="ex">${text}</div>`,a:blank,d:wr,x:{},why:`<b>${title}</b>：${bold}<br>${why}`});
  const od=shuf(SRCT.filter(x=>x!==title)).slice(0,3);
  Q.push({id:'s'+i+'b',t:'shiryo',f,p:`<div class="sub">${lab}　この史料の名称は？</div><div class="ex">${plain}</div>`,a:title,d:od,x:Object.fromEntries(od.map(o=>[o,`<b>${o}</b>：${SRCW[o]}`])),why:`これは<b>${title}</b>の一部です。<br>${why}`});
 });
@@ -86,16 +87,16 @@ EV.forEach((e,i)=>{const pi=PER.findIndex(p=>e[1]>=p[2]&&e[1]<=p[3]);if(pi<0)ret
   fig:`<ol class="tl">${same.map(o=>`<li><span class="y">${lb(o)}</span>${o===e?'<b>'+o[2]+'</b>':o[2]}</li>`).join('')}</ol>`});
 });
 /* 文化・人物：作品→人物／人物→作品／潮流→作品 */
-const BP={};BUNKA.forEach(b=>(BP[b[3]]=BP[b[3]]||[]).push(b[2]));
+const BP={};BUNKA.forEach(b=>{if(b[3])(BP[b[3]]=BP[b[3]]||[]).push(b[2])});
 const uq=a=>[...new Set(a)];
 BUNKA.forEach((b,i)=>{const [ry,fld,work,per]=b;
- const oth=BUNKA.filter(o=>o[3]!==per),sf=o=>o[1]===fld;
+ const oth=BUNKA.filter(o=>o[3]&&o[3]!==per),sf=o=>o[1]===fld;
  const dp=uq([...shuf(oth.filter(sf)).map(o=>o[3]),...shuf(oth.filter(o=>!sf(o))).map(o=>o[3])]).slice(0,3);
- Q.push({id:'b'+i+'a',t:'bunka',f:'K',p:`<div class="sub">【${ry}／${fld}】</div><div class="ex">${work}</div><div class="sub">この作品・業績の人物は？</div>`,a:per,d:dp,x:Object.fromEntries(dp.map(n=>[n,`<b>${n}</b>：${BP[n].join('、')}`])),why:`${work}は、<b>${per}</b>の作品・業績（${ry}）です。`});
+ if(per)Q.push({id:'b'+i+'a',t:'bunka',f:'K',p:`<div class="sub">【${ry}／${fld}】</div><div class="ex">${work}</div><div class="sub">この作品・業績の人物は？</div>`,a:per,d:dp,x:Object.fromEntries(dp.map(n=>[n,`<b>${n}</b>：${BP[n].join('、')}`])),why:`${work}は、<b>${per}</b>の作品・業績（${ry}）です。`});
  const dw=uq([...shuf(oth.filter(sf)).map(o=>o[2]),...shuf(oth.filter(o=>!sf(o))).map(o=>o[2])]).slice(0,3),by={};BUNKA.forEach(o=>by[o[2]]=o[3]);
- Q.push({id:'b'+i+'b',t:'bunka',f:'K',p:`<div class="sub">【${fld}】</div><div class="ex">${per}</div><div class="sub">この人物の代表的な作品・業績は？</div>`,a:work,d:dw,x:Object.fromEntries(dw.map(w=>[w,`<b>${w}</b>は、${by[w]}の作品・業績です。`])),why:`<b>${per}</b>：${BP[per].join('、')}（${ry}）`});
+ if(per)Q.push({id:'b'+i+'b',t:'bunka',f:'K',p:`<div class="sub">【${fld}】</div><div class="ex">${per}</div><div class="sub">この人物の代表的な作品・業績は？</div>`,a:work,d:dw,x:Object.fromEntries(dw.map(w=>[w,`<b>${w}</b>は、${by[w]}の作品・業績です。`])),why:`<b>${per}</b>：${BP[per].join('、')}（${ry}）`});
  const oc=BUNKA.filter(o=>o[0]!==ry),dc=uq([...shuf(oc.filter(sf)).map(o=>o[2]),...shuf(oc.filter(o=>!sf(o))).map(o=>o[2])]).slice(0,3),bt={};BUNKA.forEach(o=>bt[o[2]]=o);
- Q.push({id:'b'+i+'c',t:'bunka',f:'K',p:`<div class="sub">【${fld}】</div><div class="ex">${ry}</div><div class="sub">この潮流・分類にあてはまる作品・業績は？</div>`,a:work,d:dc,x:Object.fromEntries(dc.map(w=>[w,`<b>${w}</b>は、${bt[w][3]}の作品・業績で、<b>${bt[w][0]}</b>です。`])),why:`${work}（${per}）は<b>${ry}</b>です。`});
+ Q.push({id:'b'+i+'c',t:'bunka',f:'K',p:`<div class="sub">【${fld}】</div><div class="ex">${ry}</div><div class="sub">この潮流・分類にあてはまる作品・業績は？</div>`,a:work,d:dc,x:Object.fromEntries(dc.map(w=>[w,`<b>${w}</b>は、${bt[w][3]}の作品・業績で、<b>${bt[w][0]}</b>です。`])),why:`${work}${per?'（'+per+'）':''}は<b>${ry}</b>です。`});
 });
 /* 図で整理：①流れ図（SVG）の空欄 ②年表マトリクス（表）の空欄 */
 const flowSvg=(nodes,hide,reveal)=>{
