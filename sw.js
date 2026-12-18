@@ -1,8 +1,8 @@
 // ネット優先（更新がすぐ届く）。取得できないときだけキャッシュを使う。
-const C='nihonshi-drill-v8';
+const C='nihonshi-drill-v9';
 const FILES=["./", "./index.html", "./manifest.webmanifest", "./icon-32.png", "./icon-180.png", "./icon-192.png", "./icon-512.png", "./shared/core.css", "./shared/core.js", "./shared/ct.js", "./ct/", "./ct/index.html", "./ct/theme.css", "./ct/main.js", "./ctdata/kodai.js", "./ctdata/chusei.js", "./ctdata/kinsei.js", "./ctdata/kindai.js", "./ctdata/gendai.js", "./shared/gen-nihonshi.js", "./chusei/", "./chusei/index.html", "./chusei/theme.css", "./chusei/data.js", "./chusei/main.js", "./kindai/", "./kindai/index.html", "./kindai/theme.css", "./kindai/data.js", "./kindai/main.js", "./kinsei/", "./kinsei/index.html", "./kinsei/theme.css", "./kinsei/data.js", "./kinsei/main.js", "./kodai/", "./kodai/index.html", "./kodai/theme.css", "./kodai/data.js", "./kodai/main.js", "./gendai/", "./gendai/index.html", "./gendai/theme.css", "./gendai/data.js", "./gendai/main.js", "./mix/", "./mix/index.html", "./mix/theme.css", "./mix/main.js", "./mix/themes.js", "./link/", "./link/index.html", "./shared/loadall.js", "./mock/", "./mock/index.html", "./mock/main.js", "./mock/mock.css", "./teacher/", "./teacher/index.html", "./teacher/main.js", "./teacher/teacher.css"];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
+self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.all(FILES.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;
  e.respondWith(fetch(e.request).then(r=>{if(r&&r.ok&&new URL(e.request.url).origin===location.origin){const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp))}return r})
- .catch(()=>caches.match(e.request,{ignoreSearch:true}).then(r=>r||caches.match('./'))))});
+ .catch(()=>caches.match(e.request,{ignoreSearch:true}).then(r=>r||caches.match('./')).then(r=>r||new Response('通信できません。通信できる場所で、もう一度開いてください。',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}}))))});
