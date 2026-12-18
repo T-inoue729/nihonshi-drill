@@ -1,9 +1,17 @@
-Drill({key:'nihonshi-kinsei-v1',app:'kinsei',prefix:'nihonshi',title:'日本史 近世',hubName:'日本史ドリル一覧',
- sub:'織豊政権・江戸幕府・三大改革・元禄文化と化政文化（1573年〜19世紀半ば）｜試作版',
- rule:'<b>縦と横と世界</b>　<b>縦</b>＝同じテーマの流れを古い順に（③）、<b>横</b>＝同じ時期の政治・社会・文化（④）、<b>世界</b>＝同じ時期の東アジア・ヨーロッパ・アメリカ（⑤）。さらに史料（⑧）・年表の時期あて（⑨）・文化（⑩）で、共通テストの形式に慣れましょう。',
- src:'範囲：山川出版『日本史探究』の近世にあたる内容（織豊政権〜江戸時代後期・試作版）。問題と解説は新しく作成しています。史料は法令・布告の一部と、作問者による要約です。',
- T,MODES:['term','who','order','yoko','world','cause','diff','shiryo','jiki','bunka','fig'],Q,
- link:{href:'../link/#kinsei',label:'世界史ドリルとくらべる',sub:'同じころの世界を、日本史と世界史の対応表で見る'},
- filterLabel:'テーマでしぼる',
- filters:[['all','全部'],['P','政治・外交'],['S','社会・経済'],['K','文化・宗教']],
- listLabel:'年表を見る（テーマごと／同じ時期／世界）',listTitle:'年表',items:tl()});
+/* 総合ドリル：5時代の問題をまぜて出題＋時代をまたぐ新しい問題（時代あて・テーマ史・新旧くらべ）。
+   学習記録は各時代のドリルと共有（どちらで解いても、習得が両方に反映される）。 */
+(async()=>{
+const app=document.getElementById('app');
+app.innerHTML='<p class="sub" style="margin:40px 0;text-align:center">問題を準備しています…</p>';
+let A;try{A=await loadAll('../')}catch(e){app.innerHTML='<p class="sub" style="margin:40px 0">読み込めませんでした。通信できる場所で、いちど開いてください。</p>';return}
+const {Q,T,ERAS,loadP,saveP}=A;
+Drill({key:'nihonshi-mix-v1',app:'mix',prefix:'nihonshi',title:'日本史 総合',hubName:'日本史ドリル一覧',
+ sub:'5つの時代をまぜて解く｜時代をまたぐ「通史」の問題つき',
+ rule:'<b>通史の力をつける</b>　各時代の問題をまぜて出題します。<b>時</b>＝出来事がどの時代か、<b>通</b>＝テーマ史を古い順に、<b>新</b>＝新旧くらべ、の3種類が、時代をまたぐ新しい問題です。学習記録は、各時代のドリルと共通です。',
+ src:'範囲：原始・古代〜現代（各時代のドリルと同じ問題＋通史の問題）。問題と解説は新しく作成しています。',
+ T,MODES:['era','tema','rel','term','who','order','yoko','world','cause','diff','shiryo','jiki','bunka','fig','ctsrc','ctab','ctfig','cttalk'],Q,
+ loadP,saveP,resetMsg:'5つの時代すべての学習記録を消します（各時代のドリルの記録も消えます）。よろしいですか？',
+ link:{href:'../link/',byQ:true,label:'世界史ドリルとくらべる',sub:'同じころの世界を、日本史と世界史の対応表で見る'},
+ filterLabel:'時代でしぼる',
+ filters:[['all','全部'],...ERAS.map(x=>[x[0],x[1]]),['mix','通史']]});
+})();

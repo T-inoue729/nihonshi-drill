@@ -1,16 +1,9 @@
-/* 共通テスト形式ドリル：資料を読む・正誤の組合せ・図表を読む・会話文。5時代の問題をまとめて出題。
-   学習記録は各時代のドリルと共有（どちらで解いても反映される）。 */
-(async()=>{
-const app=document.getElementById('app');
-app.innerHTML='<p class="sub" style="margin:40px 0;text-align:center">問題を準備しています…</p>';
-let A;try{A=await loadAll('../')}catch(e){app.innerHTML='<p class="sub" style="margin:40px 0">読み込めませんでした。通信できる場所で、いちど開いてください。</p>';return}
-const {Q:ALL,T,ERAS,loadP,saveP}=A;
-const Q=ALL.filter(q=>q.ct);
-Drill({key:'nihonshi-ct-v1',app:'ct',prefix:'nihonshi',title:'共通テスト形式ドリル',hubName:'日本史ドリル一覧',
- sub:'資料を読む｜正誤の組合せ｜図表を読む｜会話文',
- rule:'<b>共通テストの「読んで考える」力をつける</b>　史料・図表・会話文を読んで答える問題です。<b>資</b>＝史料や文章を読む、<b>組</b>＝a・bの正誤の組合せ、<b>表</b>＝表やグラフを読む、<b>話</b>＝生徒と先生の会話、の4種類。学習記録は、各時代のドリルと共有されます。',
- src:'範囲：原始・古代〜現代。史料は公文書などの一部と、作問者による要約を使っています。図表は学習用に作成したものです。問題と解説は新しく作成しています。',
- T,MODES:['ctsrc','ctab','ctfig','cttalk'],Q,loadP,saveP,
- resetMsg:'共通テスト形式の問題を含む、5つの時代すべての学習記録を消します。よろしいですか？',
- filterLabel:'時代でしぼる',filters:[['all','全部'],...ERAS.map(x=>[x[0],x[1]])]});
-})();
+Drill({key:'nihonshi-kindai-v1',app:'kindai',prefix:'nihonshi',title:'日本史 近代',hubName:'日本史ドリル一覧',
+ sub:'開国・明治維新・立憲国家・日清日露戦争・大正デモクラシー（1853〜1920年代）',
+ rule:'<b>縦と横と世界</b>　<b>縦</b>＝同じテーマの流れを古い順に（③）、<b>横</b>＝同じ時期の政治・社会・文化（④）、<b>世界</b>＝同じ時期の東アジア・欧米（⑤）。さらに史料（⑧）・年表の時期あて（⑨）・文化（⑩）で、共通テストの形式に慣れましょう。',
+ src:'範囲：山川出版『日本史探究』の近代にあたる内容（開国〜1920年代）。問題と解説は新しく作成しています。史料は公文書の一部と、作問者による要約です。',
+ T,MODES:['term','who','order','yoko','world','cause','diff','shiryo','jiki','bunka','fig'],Q,
+ link:{href:'../link/#kindai',label:'世界史ドリルとくらべる',sub:'同じころの世界を、日本史と世界史の対応表で見る'},
+ filterLabel:'テーマでしぼる',
+ filters:[['all','全部'],['P','政治・外交'],['S','社会・経済'],['K','文化・教育']],
+ listLabel:'年表を見る（テーマごと／同じ時期／世界）',listTitle:'年表',items:tl()});
