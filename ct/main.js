@@ -3,7 +3,7 @@
 (async()=>{
 const app=document.getElementById('app');
 app.innerHTML='<p class="sub" style="margin:40px 0;text-align:center">問題を準備しています…</p>';
-let A;try{A=await loadAll('../')}catch(e){app.innerHTML='<p class="sub" style="margin:40px 0">読み込めませんでした。通信できる場所で、いちど開いてください。</p>';return}
+let A;try{A=await loadAll('../')}catch(e){app.innerHTML='<p class="sub" style="margin:40px 0">読み込めませんでした。通信できる場所で、いちど開いてください。<br><small>くわしい原因：'+String(e&&e.message||e).replace(/</g,'&lt;')+'</small></p>';return}
 const {Q:ALL,T,ERAS,loadP,saveP}=A;
 const Q=ALL.filter(q=>q.ct);
 Drill({key:'nihonshi-ct-v1',app:'ct',prefix:'nihonshi',title:'共通テスト形式ドリル',hubName:'日本史ドリル一覧',

@@ -3,7 +3,7 @@
 (async()=>{
 const app=document.getElementById('app');
 app.innerHTML='<p class="sub" style="margin:40px 0;text-align:center">問題を準備しています…</p>';
-let A;try{A=await loadAll('../')}catch(e){app.innerHTML='<p class="sub" style="margin:40px 0">読み込めませんでした。通信できる場所で、いちど開いてください。</p>';return}
+let A;try{A=await loadAll('../')}catch(e){app.innerHTML='<p class="sub" style="margin:40px 0">読み込めませんでした。通信できる場所で、いちど開いてください。<br><small>くわしい原因：'+String(e&&e.message||e).replace(/</g,'&lt;')+'</small></p>';return}
 const {Q,T,ERAS,loadP,saveP}=A;
 Drill({key:'nihonshi-mix-v1',app:'mix',prefix:'nihonshi',title:'日本史 総合',hubName:'日本史ドリル一覧',
  sub:'5つの時代をまぜて解く｜時代をまたぐ「通史」の問題つき',

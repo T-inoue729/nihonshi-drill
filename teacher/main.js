@@ -3,7 +3,7 @@
 (async()=>{
 const app=$('app');
 app.innerHTML='<p class="sub" style="margin:40px 0;text-align:center">問題を準備しています…</p>';
-let A;try{A=await loadAll('../')}catch(e){app.innerHTML='<p class="sub" style="margin:40px 0">読み込めませんでした。通信できる場所で、いちど開いてください。</p>';return}
+let A;try{A=await loadAll('../')}catch(e){app.innerHTML='<p class="sub" style="margin:40px 0">読み込めませんでした。通信できる場所で、いちど開いてください。<br><small>くわしい原因：'+String(e&&e.message||e).replace(/</g,'&lt;')+'</small></p>';return}
 const {Q,T,ERAS}=A;
 const EN=Object.fromEntries([...ERAS.map(x=>[x[0],x[1]]),['mix','通史']]);
 const KEY='nihonshi-teacher-v1',PER=12;
